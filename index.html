@@ -264,9 +264,7 @@ select:focus,select:focus-visible{outline:none}
       <div class="set-row"><div class="k"><b>回收站</b><span id="trashInfo">空着</span></div>
         <button class="btn ghost" onclick="openTrash()">打开</button></div>
 
-      <div class="set-row"><div class="k"><b>检查更新</b><span>看看有没有新版；有的话会提示</span></div>
-        <button class="btn ghost" onclick="checkUpdate()">检查</button></div>
-      <div class="set-row"><div class="k"><b>刷新页面</b><span>等于重开一次，会回到当前月份</span></div>
+      <div class="set-row"><div class="k"><b>刷新页面</b><span>等于重开一次；有新版也会一起变成最新</span></div>
         <button class="btn ghost" onclick="refreshApp()">刷新</button></div>
       <div class="set-row"><div class="k"><b>关于</b><span>做了没 v1.3 · 本地打卡日历<br>2026 – 2046 年</span></div></div>
     </div>
@@ -794,9 +792,16 @@ function doUpdate(){
   }).catch(()=>reload(1500));
 }
 function refreshApp(){
-  toast('正在刷新…',null,1500);
+  toast('正在刷新…',null,1600);
   sessionStorage.removeItem('zuoleme-updated');
-  setTimeout(()=>location.reload(),320);
+  try{
+    navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(reg=>{
+      if(!reg)return;
+      if(reg.waiting){try{reg.waiting.postMessage({type:'SKIP_WAITING'})}catch(e){}}
+      try{if(reg.update)reg.update().catch(()=>{});}catch(e){}
+    }).catch(()=>{});
+  }catch(e){}
+  setTimeout(()=>location.reload(),520);
 }
 function swVersion(){
   return new Promise(res=>{
