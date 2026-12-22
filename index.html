@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="做了没">
+<meta name="theme-color" content="#f7faf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121714" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="apple-touch-startup-image" href="./assets/ipad-land.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="./assets/ipad-port.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="./assets/splash-phone.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3)">
+<title>做了没</title>
+<style>
+:root{
+  --bg:#f7faf8; --bg2:#eef5f0; --card:#ffffff; --text:#1e2a24; --sub:#7d8f86;
+  --line:#e3ece7; --grn:#2f9e7e; --grn2:#4cc79e; --soft:rgba(47,158,126,.11);
+  --amber:#e8a33d; --shadow:0 6px 20px rgba(20,60,45,.07); --radius:20px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#111614;--bg2:#18211d;--card:#1b2420;--text:#eaf3ee;--sub:#8b9d94;
+  --line:#2b3631;--grn:#45c095;--grn2:#63d9b0;--soft:rgba(69,192,149,.14);
+  --amber:#f0b65a;--shadow:0 6px 20px rgba(0,0,0,.3)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);display:flex;flex-direction:column;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15px;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+input{outline:none}
+
+/* 顶栏 */
+.topbar{height:50px;box-sizing:content-box;padding:max(env(safe-area-inset-top),24px) 16px 0;
+  display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:1px solid var(--line);flex:none;position:relative;z-index:5}
+@media (display-mode: standalone){ .topbar{padding-top:max(env(safe-area-inset-top),30px)} }
+.brand{display:flex;align-items:center;gap:9px;font-weight:850;font-size:17px;letter-spacing:.5px}
+.brand .logo{width:25px;height:25px;border-radius:8px;background:linear-gradient(140deg,var(--grn),var(--grn2));display:grid;place-items:center;color:#fff;font-size:14px;font-weight:900}
+.spacer{flex:1}
+.btn{border-radius:12px;padding:8px 13px;font-weight:700;font-size:13.5px;background:var(--bg2);border:1px solid var(--line);white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(140deg,var(--grn),var(--grn2));color:#fff;border:0;box-shadow:0 4px 12px rgba(47,158,126,.25)}
+.btn.ghost{background:none;border:1px solid var(--line)}
+
+/* 骨架 */
+.app{display:flex;flex:1;min-height:0}
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0}
+.pane-side{width:300px;flex:none;border-right:1px solid var(--line);background:var(--bg)}
+.pane-main{flex:1;padding:16px 20px 18px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+
+/* 主题列表 */
+.side-head{padding:14px 14px 8px;font-size:12px;font-weight:800;color:var(--sub);letter-spacing:1.5px;display:flex;justify-content:space-between;align-items:center}
+.thm{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:15px;margin:0 8px 6px;cursor:pointer}
+.thm.on{background:var(--card);box-shadow:var(--shadow)}
+.thm .av{width:38px;height:38px;border-radius:12px;background:var(--bg2);display:grid;place-items:center;font-size:17px;flex:none;font-weight:800;color:var(--grn)}
+.thm .tx{flex:1;min-width:0}
+.thm .tx b{display:block;font-size:14.5px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thm .tx span{font-size:11.5px;color:var(--sub)}
+.thm .pill{font-size:11px;font-weight:800;color:var(--grn);background:var(--soft);border-radius:999px;padding:3px 8px;white-space:nowrap}
+
+/* 主区头部 */
+.mhead{display:flex;align-items:center;gap:10px;flex:none;margin-bottom:12px}
+.mhead h1{margin:0;font-size:23px;font-weight:850;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhead .more{width:32px;height:32px;border-radius:10px;background:var(--bg2);color:var(--sub);font-size:16px;font-weight:800;flex:none}
+.mnav{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
+.navbtn{width:34px;height:34px;border-radius:11px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:15px;color:var(--text)}
+.navbtn:active{transform:scale(.95)}
+.ym{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:6px 10px;font-weight:800;font-size:14.5px}
+.ym select{border:0;background:none;font-weight:800;font-size:14.5px;appearance:none;-webkit-appearance:none;padding-right:2px}
+
+/* 日历 */
+.calwrap{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px 14px;box-shadow:var(--shadow)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:6px;flex:none}
+.wk div{text-align:center;font-size:11.5px;font-weight:800;color:var(--sub);letter-spacing:1px;padding:2px 0}
+.cal{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cell{border-radius:13px;background:var(--bg2);position:relative;padding:7px 8px;display:flex;flex-direction:column;cursor:pointer;transition:transform .12s;overflow:hidden}
+.cell:active{transform:scale(.975)}
+.cell.blank{background:none;cursor:default}
+.cell .dnum{font-size:13px;font-weight:750;color:var(--sub)}
+.cell.today{box-shadow:inset 0 0 0 2px var(--grn)}
+.cell.today .dnum{color:var(--grn);font-weight:900}
+.cell.done{background:linear-gradient(150deg,var(--grn),var(--grn2))}
+.cell.done .dnum{color:rgba(255,255,255,.85)}
+.cell .tick{position:absolute;right:8px;top:7px;font-size:14px;color:#fff;opacity:0}
+.cell.done .tick{opacity:1}
+.cell .tm{margin-top:auto;font-size:12px;font-weight:800;color:#fff;opacity:.95;letter-spacing:.5px}
+.cell.done .tm{color:#fff}
+.cell:not(.done) .tm{color:var(--sub);opacity:.55;font-weight:600}
+
+/* 统计 */
+.stats{display:flex;gap:10px;flex:none;margin-top:12px}
+.st{flex:1;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 14px;display:flex;align-items:baseline;gap:7px;box-shadow:var(--shadow)}
+.st b{font-size:20px;font-weight:850;color:var(--grn);font-variant-numeric:tabular-nums}
+.st span{font-size:12px;color:var(--sub);font-weight:600}
+
+/* 空状态 */
+.empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--sub);line-height:1.9}
+.empty .big{font-size:44px;display:block;margin-bottom:10px}
+
+/* 弹层 */
+.modal{position:fixed;inset:0;background:rgba(15,40,30,.4);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.sheet{background:var(--card);border-radius:22px;width:100%;max-width:400px;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.sheet h2{margin:0 0 2px;font-size:19px}
+.sheet .sub2{font-size:12.5px;color:var(--sub);margin:0 0 14px}
+.markbtn{width:100%;border-radius:16px;padding:16px;font-size:16px;font-weight:850;border:2px dashed var(--line);background:var(--bg2);color:var(--sub);display:flex;align-items:center;justify-content:center;gap:9px}
+.markbtn.on{background:linear-gradient(140deg,var(--grn),var(--grn2));color:#fff;border:2px solid transparent;box-shadow:0 6px 18px rgba(47,158,126,.28)}
+.lb{display:block;font-size:12px;color:var(--sub);font-weight:700;margin:16px 0 6px;letter-spacing:.5px}
+.field{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;font-size:15px}
+.field:focus{border-color:var(--grn)}
+.actions{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}
+.actions .btn{padding:11px 17px;font-size:14px;border-radius:13px}
+.actions .del{color:#e2503a;border-color:rgba(226,80,58,.28)}
+
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-90px);
+  background:#1e2a24;color:#fff;padding:10px 17px;border-radius:999px;font-size:13.5px;z-index:90;transition:.25s;box-shadow:0 8px 24px rgba(0,0,0,.22);white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.updatebar{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:65;max-width:560px;margin:auto;background:#1e2a24;color:#fff;border-radius:14px;padding:11px 14px;display:none;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px}
+.updatebar.show{display:flex}
+.updatebar button{background:var(--grn);color:#fff;border-radius:9px;padding:7px 12px;font-weight:700;white-space:nowrap}
+
+/* 设置 */
+.set{flex:1;overflow:auto;padding:6px 2px 20px;max-width:760px}
+.set-row{display:flex;align-items:center;gap:14px;padding:15px 2px;border-bottom:1px solid var(--line)}
+.set-row .k{flex:1}
+.set-row .k>b{display:block;font-size:14.5px}
+.set-row .k span{font-size:12px;color:var(--sub);line-height:1.55;display:block;margin-top:3px}
+
+/* 窄屏 */
+@media (max-width:1023px){
+  .pane-side{width:250px}
+  .pane-main{padding:14px 14px 16px}
+  .mhead h1{font-size:20px}
+  .cell{padding:5px 6px;border-radius:11px}
+  .cell .tm{font-size:11px}
+}
+@media (max-width:760px){
+  .app{flex-direction:column}
+  .pane-side{width:auto;border-right:0;border-bottom:1px solid var(--line);flex:none;max-height:38vh}
+  .pane-side .listwrap{overflow-y:auto}
+  .pane-main{overflow:auto}
+  .calwrap{min-height:0}
+  .cal{gap:5px}
+  .cell{border-radius:10px;padding:4px 5px}
+  .cell .dnum{font-size:11.5px}
+  .cell .tm{font-size:10px}
+  .mnav{margin-left:0;flex-wrap:wrap}
+  .mhead{flex-wrap:wrap;gap:8px}
+  .stats{flex-wrap:wrap;gap:7px}
+  .st{min-width:calc(33.33% - 5px);padding:8px 10px;gap:5px}
+  .st b{font-size:17px}
+  .st span{font-size:10.5px;line-height:1.3}
+  .cal{grid-template-rows:none !important;grid-auto-rows:60px}
+  .calwrap{flex:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="logo">✓</span><span>做了没</span></div>
+  <div class="spacer"></div>
+  <button class="btn ghost" onclick="goToday()">今天</button>
+  <button class="btn primary" onclick="newTheme()">＋ 主题</button>
+</div>
+
+<div class="app">
+  <aside class="pane pane-side">
+    <div class="side-head"><span>我的主题</span><span id="thmCount"></span></div>
+    <div class="listwrap" id="themeList" style="overflow-y:auto;flex:1"></div>
+  </aside>
+
+  <main class="pane pane-main" id="paneMain"></main>
+</div>
+
+<!-- 打勾弹层 -->
+<div class="modal" id="dayModal">
+  <div class="sheet">
+    <h2 id="dmTitle">12 月 22 日</h2>
+    <p class="sub2" id="dmTheme">看书</p>
+    <button class="markbtn" id="dmMark" onclick="toggleDay()">点一下，标记「做了」</button>
+    <label class="lb">几点做的（可以留空）</label>
+    <input class="field" type="text" inputmode="numeric" maxlength="5" id="dmTime" placeholder="21:30" oninput="fmtHM(this)">
+    <div class="actions">
+      <button class="btn ghost" onclick="closeDay()">取消</button>
+      <button class="btn del" id="dmDel" style="display:none" onclick="clearDay()">清除记录</button>
+      <button class="btn primary" onclick="saveDay()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 主题弹层 -->
+<div class="modal" id="themeModal">
+  <div class="sheet">
+    <h2 id="tmTitle">新建主题</h2>
+    <p class="sub2">一个主题一件事，比如「看书」「运动」「背单词」。每个主题有自己的日历。</p>
+    <label class="lb">名字</label>
+    <input class="field" id="tmName" placeholder="看书" maxlength="20">
+    <label class="lb">换个图标（可选，随便打一个字或表情）</label>
+    <input class="field" id="tmIcon" placeholder="📖" maxlength="2">
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal('themeModal')">取消</button>
+      <button class="btn del" id="tmDel" style="display:none" onclick="deleteTheme()">删除主题</button>
+      <button class="btn primary" onclick="saveTheme()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 设置 -->
+<div class="modal" id="setModal">
+  <div class="sheet" style="max-width:480px">
+    <h2>设置</h2>
+    <p class="sub2">数据只存在这台设备上，别人打开这个网址看到的是空的。</p>
+    <div class="set">
+      <div class="set-row"><div class="k"><b>导出备份</b><span id="bkInfo">生成一个 .json，含所有主题和记录</span></div>
+        <button class="btn primary" onclick="exportBackup()">导出</button></div>
+      <div class="set-row"><div class="k"><b>导入备份</b><span>选一个之前导出的 .json 恢复回来</span></div>
+        <button class="btn ghost" onclick="pickImport()">导入</button></div>
+      <div class="set-row"><div class="k"><b>关于</b><span>做了没 v1.0 · 本地打卡日历<br>2026 – 2036 年</span></div></div>
+    </div>
+    <div class="actions"><button class="btn ghost" onclick="closeModal('setModal')">关闭</button></div>
+  </div>
+</div>
+
+<div class="updatebar" id="updateBar"><span>有新版本，记录不会丢。</span><button onclick="location.reload()">更新</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='zuoleme-v1';
+const YMIN=2026, YMAX=2036;
+const WD=['一','二','三','四','五','六','日'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let db=load();
+let view={y:0,m:0};
+let daySheet={key:'',done:false};
+
+function todayKey(){const d=new Date();return key(d.getFullYear(),d.getMonth(),d.getDate())}
+function key(y,m,d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+
+function defDB(){
+  const now=new Date();
+  return {themes:[],cur:null,lastBackup:0,_y:now.getFullYear(),_m:now.getMonth()};
+}
+function load(){
+  try{const o=JSON.parse(localStorage.getItem(KEY)||'null');return o&&o.themes?o:defDB()}catch(e){return defDB()}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function uid(){return 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1800)}
+function closeModal(id){$(id).classList.remove('show')}
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
+
+function curTheme(){return db.themes.find(t=>t.id===db.cur)||db.themes[0]||null}
+
+/* ===== 统计 ===== */
+function monthCount(theme,y,m){
+  let n=0;
+  for(let d=1;d<=31;d++){
+    const k=key(y,m,d);
+    if(theme.days[k])n++;
+  }
+  return n;
+}
+function streak(theme){
+  let n=0;
+  const d=new Date();
+  let cursor=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  if(!theme.days[key(cursor.getFullYear(),cursor.getMonth(),cursor.getDate())]){
+    cursor.setDate(cursor.getDate()-1);
+  }
+  for(let i=0;i<4000;i++){
+    const k=key(cursor.getFullYear(),cursor.getMonth(),cursor.getDate());
+    if(theme.days[k]){n++;cursor.setDate(cursor.getDate()-1);}else break;
+  }
+  return n;
+}
+function total(theme){return Object.keys(theme.days||{}).length}
+
+/* ===== 渲染主题列表 ===== */
+function renderThemes(){
+  const el=$('themeList');
+  $('thmCount').textContent=db.themes.length?db.themes.length+' 个':'';
+  if(!db.themes.length){
+    el.innerHTML=`<div style="padding:28px 18px;text-align:center;color:var(--sub);font-size:13px;line-height:1.9">还没有主题<br>点右上「＋ 主题」加一个</div>`;
+    return;
+  }
+  el.innerHTML=db.themes.map(t=>{
+    const st=streak(t);
+    return `<div class="thm ${t.id===db.cur?'on':''}" onclick="pickTheme('${t.id}')">
+      <div class="av">${esc(t.icon||t.name.slice(0,1))}</div>
+      <div class="tx"><b>${esc(t.name)}</b><span>累计 ${total(t)} 天</span></div>
+      ${st?`<div class="pill">${st} 天</div>`:''}
+    </div>`;
+  }).join('');
+}
+function pickTheme(id){db.cur=id;save();renderAll();}
+
+/* ===== 渲染日历 ===== */
+function renderCal(){
+  const t=curTheme();
+  const el=$('paneMain');
+  if(!t){
+    el.innerHTML=`<div class="empty"><div><span class="big">📅</span>先建一个主题<br><span style="font-size:12.5px">比如「看书」「运动」</span></div></div>`;
+    return;
+  }
+  const y=view.y, m=view.m;
+  const first=new Date(y,m,1);
+  const startPad=(first.getDay()+6)%7;      // 周一为第一列
+  const days=new Date(y,m+1,0).getDate();
+  const cells=Math.ceil((startPad+days)/7)*7;
+  const tk=todayKey();
+  const mCount=monthCount(t,y,m), st=streak(t), tt=total(t);
+
+  let html='';
+  for(let i=0;i<cells;i++){
+    const d=i-startPad+1;
+    if(d<1||d>days){ html+='<div class="cell blank"></div>'; continue; }
+    const k=key(y,m,d);
+    const rec=t.days[k];
+    const isToday=(k===tk);
+    html+=`<div class="cell ${rec?'done':''} ${isToday?'today':''}" onclick="openDay('${k}')">
+      <div class="dnum">${d}</div>
+      <div class="tick">✓</div>
+      ${rec&&rec.time?`<div class="tm">${esc(rec.time)}</div>`:(rec?`<div class="tm">✓</div>`:'')}
+    </div>`;
+  }
+  const rows=Math.round(cells/7);
+
+  el.innerHTML=`
+  <div class="mhead">
+    <h1>${esc(t.name)}</h1>
+    <button class="more" onclick="editTheme()" title="改名/删除">⋯</button>
+    <div class="mnav">
+      <button class="navbtn" onclick="shiftMonth(-1)">‹</button>
+      <div class="ym">
+        <select id="ySel" onchange="setYear(this.value)">${yearOptions(y)}</select>
+        <span>年</span>
+        <select id="mSel" onchange="setMonth(this.value)">${monthOptions(m)}</select>
+        <span>月</span>
+      </div>
+      <button class="navbtn" onclick="shiftMonth(1)">›</button>
+      <button class="btn ghost" style="margin-left:4px" onclick="goToday()">今天</button>
+      <button class="btn ghost" onclick="$('setModal').classList.add('show')">设置</button>
+    </div>
+  </div>
+
+  <div class="calwrap">
+    <div class="wk">${WD.map(w=>`<div>${w}</div>`).join('')}</div>
+    <div class="cal" style="grid-template-rows:repeat(${rows},1fr)">${html}</div>
+  </div>
+
+  <div class="stats">
+    <div class="st"><b>${mCount}</b><span>${m+1} 月做了几天</span></div>
+    <div class="st"><b>${st}</b><span>连续天数</span></div>
+    <div class="st"><b>${tt}</b><span>累计天数</span></div>
+  </div>`;
+}
+function yearOptions(cur){
+  let h='';
+  for(let y=YMIN;y<=YMAX;y++)h+=`<option value="${y}" ${y===cur?'selected':''}>${y}</option>`;
+  return h;
+}
+function monthOptions(cur){
+  let h='';
+  for(let m=0;m<12;m++)h+=`<option value="${m}" ${m===cur?'selected':''}>${m+1}</option>`;
+  return h;
+}
+function setYear(v){view.y=Math.min(YMAX,Math.max(YMIN,parseInt(v,10)));renderCal()}
+function setMonth(v){view.m=parseInt(v,10);renderCal()}
+function shiftMonth(n){
+  let m=view.m+n, y=view.y;
+  if(m<0){m=11;y--;} if(m>11){m=0;y++;}
+  if(y<YMIN||y>YMAX)return;
+  view.y=y;view.m=m;renderCal();
+}
+function goToday(){
+  const d=new Date();
+  let y=d.getFullYear(), m=d.getMonth();
+  if(y<YMIN){y=YMIN;m=0}
+  if(y>YMAX){y=YMAX;m=11}
+  view.y=y;view.m=m;
+  if(!curTheme()&&db.themes.length)db.cur=db.themes[0].id;
+  renderAll();
+}
+
+/* ===== 打勾弹层 ===== */
+function openDay(k){
+  const t=curTheme(); if(!t)return;
+  daySheet.key=k;
+  const rec=t.days[k];
+  daySheet.done=!!rec;
+  const [yy,mm,dd]=k.split('-').map(Number);
+  const wd=['日','一','二','三','四','五','六'][new Date(yy,mm-1,dd).getDay()];
+  $('dmTitle').textContent=`${mm} 月 ${dd} 日 · 周${wd}`;
+  $('dmTheme').textContent=t.name;
+  $('dmTime').value=rec&&rec.time?rec.time:nowHM();
+  $('dmDel').style.display=rec?'':'none';
+  paintMark();
+  $('dayModal').classList.add('show');
+}
+function nowHM(){
+  const d=new Date();
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function fmtHM(el){
+  let v=el.value.replace(/[^0-9]/g,'');
+  if(v.length>4)v=v.slice(0,4);
+  if(v.length>=3)v=v.slice(0,2)+':'+v.slice(2);
+  el.value=v;
+}
+function paintMark(){
+  const b=$('dmMark');
+  if(daySheet.done){
+    b.classList.add('on');
+    b.textContent='✓ 今天做了（点一下取消）';
+  }else{
+    b.classList.remove('on');
+    b.textContent='点一下，标记「做了」';
+  }
+  $('dmDel').style.display=daySheet.done?'':'none';
+}
+function toggleDay(){daySheet.done=!daySheet.done;paintMark()}
+function closeDay(){$('dayModal').classList.remove('show')}
+function saveDay(){
+  const t=curTheme(); if(!t||!daySheet.key)return;
+  if(daySheet.done){
+    let tm=$('dmTime').value.trim();
+    if(tm && !/^\d{1,2}:\d{2}$/.test(tm)){ toast('时间写成 21:30 这样'); return; }
+    if(tm && tm.length===4) tm='0'+tm;
+    t.days[daySheet.key]={time:tm};
+  }else{
+    delete t.days[daySheet.key];
+  }
+  save();closeDay();renderAll();
+  if(daySheet.done)toast('记上了');
+}
+function clearDay(){
+  const t=curTheme(); if(!t)return;
+  delete t.days[daySheet.key];
+  save();closeDay();renderAll();toast('记录已清除');
+}
+
+/* ===== 主题增改删 ===== */
+let editingTheme=null;
+function newTheme(){
+  editingTheme=null;
+  $('tmTitle').textContent='新建主题';
+  $('tmName').value='';$('tmIcon').value='';
+  $('tmDel').style.display='none';
+  $('themeModal').classList.add('show');
+  setTimeout(()=>$('tmName').focus(),200);
+}
+function editTheme(){
+  const t=curTheme(); if(!t)return;
+  editingTheme=t.id;
+  $('tmTitle').textContent='编辑主题';
+  $('tmName').value=t.name;$('tmIcon').value=t.icon||'';
+  $('tmDel').style.display='';
+  $('themeModal').classList.add('show');
+}
+function saveTheme(){
+  const name=$('tmName').value.trim();
+  if(!name)return toast('给它起个名字吧');
+  const icon=$('tmIcon').value.trim();
+  if(editingTheme){
+    const t=db.themes.find(x=>x.id===editingTheme);
+    if(t){t.name=name;t.icon=icon;}
+  }else{
+    const t={id:uid(),name,icon,days:{},createdAt:Date.now()};
+    db.themes.push(t);db.cur=t.id;
+  }
+  save();closeModal('themeModal');renderAll();toast('好了');
+}
+function deleteTheme(){
+  const t=curTheme(); if(!t)return;
+  if(!confirm(`删除「${t.name}」和它的所有记录？\n删了就找不回来了。`))return;
+  db.themes=db.themes.filter(x=>x.id!==t.id);
+  db.cur=db.themes[0]?db.themes[0].id:null;
+  save();closeModal('themeModal');renderAll();toast('已删除');
+}
+
+/* ===== 备份 ===== */
+function exportBackup(){
+  const data={app:'zuoleme',version:1,exportedAt:new Date().toISOString(),themes:db.themes};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  const d=new Date();
+  const n='做了没备份_'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
+  a.href=URL.createObjectURL(blob);a.download=n;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  db.lastBackup=Date.now();save();
+  $('bkInfo').textContent='上次备份：'+new Date().toLocaleDateString('zh-CN');
+  toast('已导出');
+}
+function pickImport(){
+  const input=document.createElement('input');
+  input.type='file';input.accept='.json,application/json';
+  input.onchange=()=>{
+    const f=input.files&&input.files[0];if(!f)return;
+    const fr=new FileReader();
+    fr.onload=()=>{
+      try{
+        const d=JSON.parse(fr.result);
+        const arr=d.themes||d;
+        if(!Array.isArray(arr))throw 0;
+        if(!confirm(`这份备份有 ${arr.length} 个主题，导出时间 ${d.exportedAt?new Date(d.exportedAt).toLocaleString('zh-CN'):'未知'}。\n\n点确定＝合并进来（不会覆盖同名）。`))return;
+        arr.forEach(t=>{
+          const exist=db.themes.find(x=>x.id===t.id);
+          if(exist){
+            Object.keys(t.days||{}).forEach(k=>{exist.days[k]=t.days[k]});
+          }else{
+            db.themes.push({id:t.id||uid(),name:t.name||'未命名',icon:t.icon||'',days:t.days||{},createdAt:t.createdAt||Date.now()});
+          }
+        });
+        if(!db.cur&&db.themes.length)db.cur=db.themes[0].id;
+        save();closeModal('setModal');renderAll();toast('导入好了');
+      }catch(e){toast('这个文件读不懂，可能不是「做了没」的备份')}
+    };
+    fr.readAsText(f);
+  };
+  input.click();
+}
+
+/* ===== 总渲染 ===== */
+function renderAll(){
+  if(!db.cur&&db.themes.length)db.cur=db.themes[0].id;
+  renderThemes();renderCal();
+}
+
+/* ===== 初始化 ===== */
+function seed(){
+  if(db.themes.length)return;
+  const d=new Date();
+  const t={id:uid(),name:'看书',icon:'📖',days:{},createdAt:Date.now()};
+  // 铺一点点示例：近几天
+  for(let i=1;i<=4;i++){
+    const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-i*2);
+    if(i===3)continue;
+    t.days[key(x.getFullYear(),x.getMonth(),x.getDate())]={time:['21:10','22:35','20:05'][i%3]};
+  }
+  db.themes.push(t);
+  db.cur=t.id;
+  save();
+}
+seed();
+view.y=db._y&&db._y>=YMIN&&db._y<=YMAX?db._y:new Date().getFullYear();
+view.m=typeof db._m==='number'?db._m:new Date().getMonth();
+if(view.y<YMIN){view.y=YMIN;view.m=0}
+if(view.y>YMAX){view.y=YMAX;view.m=11}
+goToday();
+
+/* Service Worker */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').then(reg=>{
+      reg.addEventListener('updatefound',()=>{
+        const w=reg.installing;if(!w)return;
+        w.addEventListener('statechange',()=>{
+          if(w.state==='installed'&&navigator.serviceWorker.controller)$('updateBar').classList.add('show');
+        });
+      });
+    }).catch(()=>{});
+  });
+  let rl=false;
+  navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(rl)return;rl=true;setTimeout(()=>location.reload(),300);
+  });
+}
+</script>
+</body>
+</html>
