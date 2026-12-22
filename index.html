@@ -792,16 +792,14 @@ function doUpdate(){
   }).catch(()=>reload(1500));
 }
 function refreshApp(){
-  toast('正在刷新…',null,1600);
-  sessionStorage.removeItem('zuoleme-updated');
+  toast('正在刷新…',null,1800);
+  try{ sessionStorage.setItem('refreshing','1'); }catch(e){}
   try{
     navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(reg=>{
-      if(!reg)return;
-      if(reg.waiting){try{reg.waiting.postMessage({type:'SKIP_WAITING'})}catch(e){}}
-      try{if(reg.update)reg.update().catch(()=>{});}catch(e){}
+      try{ if(reg&&reg.update) reg.update(); }catch(e){}
     }).catch(()=>{});
   }catch(e){}
-  setTimeout(()=>location.reload(),520);
+  setTimeout(()=>{ location.href=location.pathname+'?t='+Date.now(); },900);
 }
 function swVersion(){
   return new Promise(res=>{
@@ -839,6 +837,8 @@ async function checkUpdate(){
     }
   }catch(e){toast('检查失败，稍后再试',null,2600);}
 }
+setTimeout(()=>{try{sessionStorage.removeItem('refreshing')}catch(e){}},2000);
+
 if(sessionStorage.getItem('zuoleme-updated')){
   sessionStorage.removeItem('zuoleme-updated');
   setTimeout(()=>toast('已更新到最新版本'),700);
@@ -855,6 +855,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(rl)return;rl=true;
     if($('updMask').classList.contains('show'))return;
+    if(sessionStorage.getItem('refreshing'))return;
     sessionStorage.setItem('zuoleme-updated','1');
     setTimeout(()=>location.reload(),300);
   });
