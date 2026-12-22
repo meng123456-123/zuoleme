@@ -138,6 +138,13 @@ input{outline:none}
 .updatebar.show{display:flex}
 .updatebar button{background:var(--grn);color:#fff;border-radius:9px;padding:7px 12px;font-weight:700;white-space:nowrap}
 .updatebar button:disabled{opacity:.6}
+.updmask{position:fixed;inset:0;z-index:96;background:rgba(18,28,23,.55);display:none;align-items:center;justify-content:center;padding:24px}
+.updmask.show{display:flex}
+.updbox{background:var(--card);border-radius:20px;padding:26px 30px;text-align:center;box-shadow:0 22px 60px rgba(0,0,0,.28);min-width:210px}
+.updbox b{display:block;font-size:16px;margin:14px 0 6px}
+.updbox span{font-size:12.5px;color:var(--sub)}
+.spin{width:34px;height:34px;margin:0 auto;border-radius:50%;border:3px solid var(--soft);border-top-color:var(--grn);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 
 /* 设置 */
 .set{flex:1;overflow:auto;padding:6px 2px 20px;max-width:760px}
@@ -267,6 +274,7 @@ input{outline:none}
 </div>
 
 <div class="updatebar" id="updateBar"><span id="updTxt">有新版本，记录不会丢。</span><button id="updBtn" onclick="doUpdate()">更新</button></div>
+<div class="updmask" id="updMask"><div class="updbox"><div class="spin"></div><b>正在更新…</b><span>马上就好，记录不会丢</span></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -744,14 +752,15 @@ function doUpdate(){
   const btn=$('updBtn'), txt=$('updTxt');
   if(btn){btn.disabled=true;btn.textContent='更新中…';}
   if(txt)txt.textContent='正在更新，马上好…';
+  $('updMask').classList.add('show');
   sessionStorage.setItem('zuoleme-updated','1');
   const reload=(ms)=>setTimeout(()=>location.reload(),ms);
-  if(!('serviceWorker' in navigator)){reload(900);return;}
+  if(!('serviceWorker' in navigator)){reload(1200);return;}
   navigator.serviceWorker.getRegistration().then(reg=>{
     try{if(reg&&reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});}catch(e){}
     try{if(reg&&reg.update)reg.update().catch(()=>{});}catch(e){}
-    reload(1600);
-  }).catch(()=>reload(1600));
+    reload(2000);
+  }).catch(()=>reload(2000));
 }
 function checkUpdate(){
   if(!navigator.onLine){toast('现在没有网络，连上再试',null,2600);return;}
@@ -776,7 +785,7 @@ if(sessionStorage.getItem('zuoleme-updated')){
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').then(reg=>{
-      if(reg.waiting)$('updateBar').classList.add('show');
+      if(reg.waiting){try{reg.waiting.postMessage({type:'SKIP_WAITING'})}catch(e){}}
       const kick=()=>reg.update&&reg.update().catch(()=>{});
       setTimeout(kick,1500);
       document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
@@ -790,7 +799,10 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   });
   let rl=false;
   navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',()=>{
-    if(rl)return;rl=true;setTimeout(()=>location.reload(),300);
+    if(rl)return;rl=true;
+    if($('updMask').classList.contains('show'))return;
+    sessionStorage.setItem('zuoleme-updated','1');
+    setTimeout(()=>location.reload(),300);
   });
 }
 </script>
