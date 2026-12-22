@@ -266,6 +266,8 @@ select:focus,select:focus-visible{outline:none}
 
       <div class="set-row"><div class="k"><b>检查更新</b><span>看看有没有新版；有的话会提示</span></div>
         <button class="btn ghost" onclick="checkUpdate()">检查</button></div>
+      <div class="set-row"><div class="k"><b>刷新页面</b><span>等于重开一次，会回到当前月份</span></div>
+        <button class="btn ghost" onclick="refreshApp()">刷新</button></div>
       <div class="set-row"><div class="k"><b>关于</b><span>做了没 v1.3 · 本地打卡日历<br>2026 – 2046 年</span></div></div>
     </div>
     <div class="actions"><button class="btn ghost" onclick="closeModal('setModal')">关闭</button></div>
@@ -792,6 +794,11 @@ function doUpdate(){
       else reload(1500);
     },600);
   }).catch(()=>reload(1500));
+}
+function refreshApp(){
+  toast('正在刷新…',null,1500);
+  sessionStorage.removeItem('zuoleme-updated');
+  setTimeout(()=>location.reload(),320);
 }
 function swVersion(){
   return new Promise(res=>{
