@@ -171,7 +171,7 @@ input{outline:none}
   .pane-main{display:none;overflow-y:auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
   body.mobcal .pane-side{display:none}
   body.mobcal .pane-main{display:flex;flex:1}
-  body.mobcal .topbar .btn.ghost{display:none}
+  body.mobcal .topbar .btn.ghost,body.mobcal .topbar .btn.primary{display:none}
   .backbtn{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--bg2);font-size:19px;font-weight:800;color:var(--text);flex:none;line-height:1}
   .calwrap{min-height:0}
   .cal{gap:5px}
@@ -196,7 +196,7 @@ input{outline:none}
 <div class="topbar">
   <div class="brand"><span class="logo">✓</span><span>做了没</span></div>
   <div class="spacer"></div>
-  <button class="btn ghost" onclick="goToday()">今天</button>
+  <button class="btn ghost" onclick="$('setModal').classList.add('show')">设置</button>
   <button class="btn primary" onclick="newTheme()">＋ 主题</button>
 </div>
 
@@ -528,7 +528,6 @@ function renderCal(){
       </div>
       <button class="navbtn" onclick="shiftMonth(1)">›</button>
       <button class="btn ghost" style="margin-left:4px" onclick="goToday()">今天</button>
-      <button class="btn ghost" onclick="$('setModal').classList.add('show')">设置</button>
     </div>
   </div>
 
