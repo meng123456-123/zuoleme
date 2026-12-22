@@ -62,7 +62,7 @@ input{outline:none}
 .thm.on{background:var(--card);box-shadow:var(--shadow)}
 .thm .av{width:38px;height:38px;border-radius:12px;background:var(--bg2);display:grid;place-items:center;font-size:17px;flex:none;font-weight:800;color:var(--grn)}
 .thm .tx{flex:1;min-width:0}
-.thm .tx b{display:block;font-size:14.5px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thm .tx b{display:block;font-size:15.5px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
 .thm .tx span{font-size:11.5px;color:var(--sub)}
 .thm .pill{font-size:11px;font-weight:800;color:var(--grn);background:var(--soft);border-radius:999px;padding:3px 8px;white-space:nowrap}
 .thmwrap{position:relative;margin:0 8px 6px;border-radius:15px;overflow:hidden;touch-action:pan-y}
@@ -362,13 +362,11 @@ function renderThemes(){
     return;
   }
   el.innerHTML=db.themes.map(t=>{
-    const st=streak(t);
     return `<div class="thmwrap">
       <div class="thmact" onclick="event.stopPropagation();delTheme('${t.id}')">删除</div>
       <div class="thm ${t.id===db.cur?'on':''}" onclick="pickTheme('${t.id}')">
         <div class="av">${esc(t.icon||t.name.slice(0,1))}</div>
-        <div class="tx"><b>${esc(t.name)}</b><span>累计 ${total(t)} 天</span></div>
-        ${st?`<div class="pill">${st} 天</div>`:''}
+        <div class="tx"><b>${esc(t.name)}</b></div>
       </div>
     </div>`;
   }).join('');
