@@ -106,9 +106,9 @@ input{outline:none}
 
 /* 统计 */
 .stats{display:flex;gap:10px;flex:none;margin-top:12px}
-.st{flex:1;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 14px;display:flex;align-items:baseline;gap:7px;box-shadow:var(--shadow)}
-.st b{font-size:20px;font-weight:850;color:var(--grn);font-variant-numeric:tabular-nums}
-.st span{font-size:12px;color:var(--sub);font-weight:600}
+.st{flex:1;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 14px;display:flex;align-items:center;gap:7px;box-shadow:var(--shadow)}
+.st b{font-size:20px;font-weight:850;color:var(--grn);font-variant-numeric:tabular-nums;line-height:1;display:block;transform:translateY(-1px)}
+.st span{font-size:12px;color:var(--sub);font-weight:600;line-height:1.15;display:block}
 
 /* 空状态 */
 .empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--sub);line-height:1.9}
@@ -173,7 +173,7 @@ input{outline:none}
   body.mobcal .pane-main{display:flex;flex:1}
   body.mobcal .topbar .btn.ghost,body.mobcal .topbar .btn.primary{display:none}
   .backbtn{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--bg2);flex:none;padding:0}
-.backbtn .chev{width:9px;height:9px;border-left:2.4px solid var(--text);border-bottom:2.4px solid var(--text);transform:rotate(45deg);border-radius:1.5px;position:relative;left:2px;top:0}
+.backbtn svg{width:15px;height:15px;display:block;color:var(--text)}
   .calwrap{min-height:0}
   .cal{gap:5px}
   .cell{border-radius:10px;padding:4px 5px}
@@ -516,7 +516,7 @@ function renderCal(){
 
   el.innerHTML=`
   <div class="mhead">
-    <button class="backbtn" onclick="backToList()" aria-label="返回"><span class="chev"></span></button>
+    <button class="backbtn" onclick="backToList()" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
     <h1>${esc(t.name)}</h1>
     <button class="more" onclick="editTheme()" title="改名/删除">⋯</button>
     <div class="mnav">
