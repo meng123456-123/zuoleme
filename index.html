@@ -66,9 +66,10 @@ input{outline:none}
 .thm .tx span{font-size:11.5px;color:var(--sub)}
 .thm .pill{font-size:11px;font-weight:800;color:var(--grn);background:var(--soft);border-radius:999px;padding:3px 8px;white-space:nowrap}
 .thmwrap{position:relative;margin:0 8px 6px;border-radius:15px;overflow:hidden;touch-action:pan-y}
-.thmwrap .thm{margin:0;position:relative;z-index:1;background:var(--bg);will-change:transform;transition:transform .2s cubic-bezier(.22,.8,.3,1)}
+.thmwrap .thm{margin:0;position:relative;z-index:2;border-radius:15px;background:var(--bg)}
 .thmwrap .thm.on{background:var(--card)}
-.thmact{position:absolute;top:0;right:0;bottom:0;width:78px;display:grid;place-items:center;background:#e34a4a;color:#fff;font-size:13.5px;font-weight:800;letter-spacing:1px;z-index:0;border-radius:0 15px 15px 0;user-select:none}
+.thmact{position:absolute;top:7px;bottom:7px;right:7px;width:74px;display:grid;place-items:center;background:#e34a4a;color:#fff;font-size:13.5px;font-weight:800;letter-spacing:1px;z-index:3;border-radius:13px;user-select:none;opacity:0;transform:translateX(14px) scale(.92);transition:opacity .18s,transform .22s cubic-bezier(.22,.8,.3,1);box-shadow:0 6px 16px rgba(227,74,74,.30)}
+.thmwrap.open .thmact{opacity:1;transform:none}
 
 /* 主区头部 */
 .mhead{display:flex;align-items:center;gap:10px;flex:none;margin-bottom:12px}
@@ -331,24 +332,24 @@ function renderThemes(){
   }).join('');
 }
 function pickTheme(id){
-  const op=document.querySelector('.thm[data-open="1"]');
-  if(op){op.style.transform='';op.dataset.open='';return;}
+  const op=document.querySelector('.thmwrap.open');
+  if(op){op.classList.remove('open');const t=op.querySelector('.thm');if(t)t.dataset.open='';return;}
   db.cur=id;save();renderAll();
 }
 
 /* ===== 左滑删除 ===== */
-const SW_OPEN=-78;
 let swp={el:null,startX:0,startY:0,dx:0,axis:null,base:0};
 let swpBlock=0;
 let lastDel=null;
+const SW_TH=-30;
+function rowWrap(el){return el&&el.parentElement&&el.parentElement.classList.contains('thmwrap')?el.parentElement:null}
 function initSwipe(){
   const list=$('themeList');
   list.addEventListener('pointerdown',e=>{
     if(e.target.closest('.thmact'))return;
     const thm=e.target.closest('.thm'); if(!thm)return;
     swp.el=thm;swp.startX=e.clientX;swp.startY=e.clientY;swp.dx=0;swp.axis=null;
-    swp.base=thm.dataset.open==='1'?SW_OPEN:0;
-    thm.style.transition='none';
+    swp.base=thm.dataset.open==='1'?-1:0;
     try{thm.setPointerCapture(e.pointerId)}catch(_){}
   });
   list.addEventListener('pointermove',e=>{
@@ -357,31 +358,30 @@ function initSwipe(){
     if(!swp.axis){
       if(Math.abs(dx)<7&&Math.abs(dy)<7)return;
       swp.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
-      if(swp.axis==='y'){swp.el.style.transition='';swp.el=null;return;}
+      if(swp.axis==='y'){swp.el=null;return;}
     }
-    let v=Math.min(0,Math.max(SW_OPEN,swp.base+dx));
-    swp.dx=v;swp.el.style.transform='translateX('+v+'px)';
+    swp.dx=dx;
+    const w=rowWrap(swp.el);
+    if(w)w.classList.toggle('open',(swp.base+dx)<SW_TH);
   });
   const end=()=>{
     if(!swp.el)return;
     const thm=swp.el;swp.el=null;
-    thm.style.transition='';
     if(Math.abs(swp.dx)>7)swpBlock=Date.now();
-    const open=swp.dx<SW_OPEN/2;
-    thm.style.transform=open?'translateX('+SW_OPEN+'px)':'';
+    const open=(swp.base+swp.dx)<SW_TH;
+    const w=rowWrap(thm);
     thm.dataset.open=open?'1':'';
+    if(w)w.classList.toggle('open',open);
     if(open){
-      list.querySelectorAll('.thm[data-open="1"]').forEach(x=>{
-        if(x!==thm){x.style.transform='';x.dataset.open='';}
+      list.querySelectorAll('.thmwrap.open').forEach(x=>{
+        if(x!==w){x.classList.remove('open');const t=x.querySelector('.thm');if(t)t.dataset.open='';}
       });
     }
   };
   list.addEventListener('pointerup',end);
   list.addEventListener('pointercancel',end);
   list.addEventListener('click',e=>{
-    if(Date.now()-swpBlock<350&&e.target.closest('.thm')){
-      e.stopPropagation();e.preventDefault();
-    }
+    if(Date.now()-swpBlock<350){e.stopPropagation();e.preventDefault();}
   },true);
 }
 function delTheme(id){
