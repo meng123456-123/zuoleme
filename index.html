@@ -74,6 +74,7 @@ input{outline:none}
 /* 主区头部 */
 .mhead{display:flex;align-items:center;gap:10px;flex:none;margin-bottom:12px}
 .mhead h1{margin:0;font-size:23px;font-weight:850;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.backbtn{display:none}
 .mhead .more{width:32px;height:32px;border-radius:10px;background:var(--bg2);color:var(--sub);font-size:16px;font-weight:800;flex:none}
 .mnav{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
 .navbtn{width:34px;height:34px;border-radius:11px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:15px;color:var(--text)}
@@ -165,9 +166,13 @@ input{outline:none}
 }
 @media (max-width:760px){
   .app{flex-direction:column}
-  .pane-side{width:auto;border-right:0;border-bottom:1px solid var(--line);flex:none;max-height:38vh}
-  .pane-side .listwrap{overflow-y:auto}
-  .pane-main{overflow:auto}
+  .pane-side{width:auto;border-right:0;flex:1;min-height:0;overflow:hidden}
+  .pane-side .listwrap{overflow-y:auto;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(to bottom,#000 86%,rgba(0,0,0,.05))}
+  .pane-main{display:none;overflow:hidden;padding:12px 12px 12px}
+  body.mobcal .pane-side{display:none}
+  body.mobcal .pane-main{display:flex;flex:1}
+  body.mobcal .topbar .btn.ghost{display:none}
+  .backbtn{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--bg2);font-size:19px;font-weight:800;color:var(--text);flex:none;line-height:1}
   .calwrap{min-height:0}
   .cal{gap:5px}
   .cell{border-radius:10px;padding:4px 5px}
@@ -179,8 +184,8 @@ input{outline:none}
   .st{min-width:calc(33.33% - 5px);padding:8px 10px;gap:5px}
   .st b{font-size:17px}
   .st span{font-size:10.5px;line-height:1.3}
-  .cal{grid-template-rows:none !important;grid-auto-rows:60px}
-  .calwrap{flex:none}
+  .calwrap{flex:1}
+  .cal{gap:4px}
 }
 </style>
 </head>
@@ -363,6 +368,11 @@ function pickTheme(id){
   const op=document.querySelector('.thmwrap.open');
   if(op){op.classList.remove('open');const t=op.querySelector('.thm');if(t)t.dataset.open='';return;}
   db.cur=id;save();renderAll();
+  if(window.matchMedia('(max-width:760px)').matches)document.body.classList.add('mobcal');
+}
+function backToList(){
+  document.body.classList.remove('mobcal');
+  renderAll();
 }
 
 /* ===== 左滑删除 ===== */
@@ -503,6 +513,7 @@ function renderCal(){
 
   el.innerHTML=`
   <div class="mhead">
+    <button class="backbtn" onclick="backToList()" aria-label="返回">‹</button>
     <h1>${esc(t.name)}</h1>
     <button class="more" onclick="editTheme()" title="改名/删除">⋯</button>
     <div class="mnav">
@@ -668,7 +679,7 @@ function saveTheme(){
     const t={id:uid(),name,icon,days:{},createdAt:Date.now()};
     db.themes.push(t);db.cur=t.id;
   }
-  save();closeModal('themeModal');renderAll();toast('好了');
+  save();closeModal('themeModal');renderAll();if(window.matchMedia('(max-width:760px)').matches)document.body.classList.add('mobcal');toast('好了');
 }
 function deleteTheme(){
   const t=curTheme(); if(!t)return;
