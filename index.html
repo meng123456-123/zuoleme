@@ -77,7 +77,8 @@ input{outline:none}
 .backbtn{display:none}
 .mhead .more{width:32px;height:32px;border-radius:10px;background:var(--bg2);color:var(--sub);font-size:16px;font-weight:800;flex:none}
 .mnav{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
-.navbtn{width:34px;height:34px;border-radius:11px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:15px;color:var(--text)}
+.navbtn{width:34px;height:34px;border-radius:11px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--text);padding:0}
+.navbtn svg{width:13px;height:13px;display:block}
 .navbtn:active{transform:scale(.95)}
 .ym{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:6px 10px;font-weight:800;font-size:14.5px}
 .ym select{border:0;background:none;font-weight:800;font-size:14.5px;appearance:none;-webkit-appearance:none;padding-right:2px;outline:none;box-shadow:none;-webkit-tap-highlight-color:transparent}
@@ -523,14 +524,14 @@ function renderCal(){
     <h1>${esc(t.name)}</h1>
     <button class="more" onclick="editTheme()" title="改名/删除">⋯</button>
     <div class="mnav">
-      <button class="navbtn" onclick="shiftMonth(-1)">‹</button>
+      <button class="navbtn" onclick="shiftMonth(-1)" aria-label="上个月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
       <div class="ym">
         <select id="ySel" onchange="setYear(this.value)">${yearOptions(y)}</select>
         <span>年</span>
         <select id="mSel" onchange="setMonth(this.value)">${monthOptions(m)}</select>
         <span>月</span>
       </div>
-      <button class="navbtn" onclick="shiftMonth(1)">›</button>
+      <button class="navbtn" onclick="shiftMonth(1)" aria-label="下个月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
       <button class="btn ghost" style="margin-left:4px" onclick="goToday()">今天</button>
     </div>
   </div>
