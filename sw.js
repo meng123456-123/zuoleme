@@ -1,10 +1,10 @@
-const CACHE = 'zuoleme-v14';
+const CACHE = 'zuoleme-v15';
 const CORE = [
   './', './manifest.webmanifest',
   './apple-touch-icon.png', './assets/icon-512.png'
 ];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(
@@ -13,7 +13,12 @@ self.addEventListener('activate', e => {
   );
 });
 self.addEventListener('message', e => {
-  if(e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if(!e.data) return;
+  if(e.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if(e.data.type === 'GET_VERSION'){
+    const port = (e.ports && e.ports[0]) || e.source;
+    if(port) port.postMessage({type:'VERSION', version: CACHE});
+  }
 });
 self.addEventListener('fetch', e => {
   const req = e.request;

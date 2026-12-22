@@ -767,48 +767,75 @@ function doUpdate(){
   if(txt)txt.textContent='正在更新，马上好…';
   $('updMask').classList.add('show');
   sessionStorage.setItem('zuoleme-updated','1');
-  const reload=(ms)=>setTimeout(()=>location.reload(),ms);
+  const reload=ms=>setTimeout(()=>location.reload(),ms);
   if(!('serviceWorker' in navigator)){reload(1200);return;}
   navigator.serviceWorker.getRegistration().then(reg=>{
-    try{if(reg&&reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});}catch(e){}
-    try{if(reg&&reg.update)reg.update().catch(()=>{});}catch(e){}
-    reload(2000);
-  }).catch(()=>reload(2000));
-}
-function checkUpdate(){
-  if(!navigator.onLine){toast('现在没有网络，连上再试',null,2600);return;}
-  if(!('serviceWorker' in navigator)){toast('已经是最新版本',null,2400);return;}
-  toast('正在检查…',null,4000);
-  const finish=reg=>{
-    if(reg&&(reg.waiting||reg.installing)){$('updateBar').classList.add('show');toast('发现新版本，点下面「更新」',null,3500);}
-    else toast('已经是最新版本',null,2600);
-  };
-  navigator.serviceWorker.getRegistration().then(reg=>{
-    if(!reg){finish(null);return;}
+    if(!reg){reload(1200);return;}
+    const go=w=>{try{w.postMessage({type:'SKIP_WAITING'})}catch(e){} reload(1600);};
+    if(reg.waiting){go(reg.waiting);return;}
+    const w=reg.installing;
+    if(w){
+      if(w.state==='installed'){go(w);return;}
+      w.addEventListener('statechange',()=>{ if(w.state==='installed')go(w); });
+      reload(4000);
+      return;
+    }
     try{if(reg.update)reg.update().catch(()=>{});}catch(e){}
-    setTimeout(()=>finish(reg),2200);
-  }).catch(()=>toast('检查失败，稍后再试',null,2600));
+    setTimeout(()=>{
+      const w2=reg.waiting||reg.installing;
+      if(w2&&w2.state==='installed')go(w2);
+      else if(w2){w2.addEventListener('statechange',()=>{if(w2.state==='installed')go(w2)}); reload(4500);}
+      else reload(1500);
+    },600);
+  }).catch(()=>reload(1500));
+}
+function swVersion(){
+  return new Promise(res=>{
+    const c=navigator.serviceWorker&&navigator.serviceWorker.controller;
+    if(!c){res(null);return;}
+    try{
+      const ch=new MessageChannel(); const t=setTimeout(()=>res(null),1500);
+      ch.port1.onmessage=e=>{clearTimeout(t);res((e.data&&e.data.version)||null)};
+      c.postMessage({type:'GET_VERSION'},[ch.port2]);
+    }catch(e){res(null);}
+  });
+}
+async function serverVersion(){
+  try{
+    const r=await fetch('./sw.js?ts='+Date.now(),{cache:'no-store'});
+    if(!r.ok)return null;
+    const m=(await r.text()).match(/CACHE\s*=\s*['"]([^'"]+)['"]/);
+    return m?m[1]:null;
+  }catch(e){return null;}
+}
+async function checkUpdate(){
+  if(!navigator.onLine){toast('现在没有网络，连上再试',null,2600);return;}
+  if(!('serviceWorker' in navigator)){toast('这个浏览器不支持自动更新',null,2600);return;}
+  toast('正在检查…',null,4000);
+  try{
+    const [cur,srv,reg]=await Promise.all([swVersion(),serverVersion(),navigator.serviceWorker.getRegistration()]);
+    if(!srv){toast('检查失败，稍后再试',null,2600);return;}
+    const pending=!!(reg&&reg.waiting);
+    if(pending||(cur&&srv!==cur)){
+      $('updateBar').classList.add('show');
+      toast('发现新版本，点下面「更新」',null,3500);
+    }else{
+      $('updateBar').classList.remove('show');
+      toast('已经是最新版本（'+srv+'）',null,2600);
+    }
+  }catch(e){toast('检查失败，稍后再试',null,2600);}
 }
 if(sessionStorage.getItem('zuoleme-updated')){
   sessionStorage.removeItem('zuoleme-updated');
-  setTimeout(()=>toast('已经是新版啦'),700);
+  setTimeout(()=>toast('已更新到最新版本'),700);
+  $('updateBar').classList.remove('show');
+  setTimeout(()=>$('updateBar').classList.remove('show'),2500);
 }
 
-/* Service Worker */
+/* Service Worker（只负责离线缓存，不做自动检查更新） */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./sw.js').then(reg=>{
-      if(reg.waiting){try{reg.waiting.postMessage({type:'SKIP_WAITING'})}catch(e){}}
-      const kick=()=>reg.update&&reg.update().catch(()=>{});
-      setTimeout(kick,1500);
-      document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
-      reg.addEventListener('updatefound',()=>{
-        const w=reg.installing;if(!w)return;
-        w.addEventListener('statechange',()=>{
-          if(w.state==='installed'&&navigator.serviceWorker.controller)$('updateBar').classList.add('show');
-        });
-      });
-    }).catch(()=>{});
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
   });
   let rl=false;
   navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',()=>{
