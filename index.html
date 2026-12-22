@@ -93,6 +93,7 @@ input{outline:none}
 .cell.done .tick{opacity:1}
 .cell .tm{margin-top:auto;font-size:12px;font-weight:800;color:#fff;opacity:.95;letter-spacing:.5px}
 .cell.done .tm{color:#fff}
+.cell .tm.long{font-size:9.5px;letter-spacing:0;line-height:1.2;word-break:break-all;max-width:100%}
 .cell:not(.done) .tm{color:var(--sub);opacity:.55;font-weight:600}
 
 /* 统计 */
@@ -141,6 +142,7 @@ input{outline:none}
   .mhead h1{font-size:20px}
   .cell{padding:5px 6px;border-radius:11px}
   .cell .tm{font-size:11px}
+  .cell .tm.long{font-size:8.5px}
 }
 @media (max-width:760px){
   .app{flex-direction:column}
@@ -187,8 +189,8 @@ input{outline:none}
     <h2 id="dmTitle">12 月 22 日</h2>
     <p class="sub2" id="dmTheme">看书</p>
     <button class="markbtn" id="dmMark" onclick="toggleDay()">点一下，标记「做了」</button>
-    <label class="lb">几点做的（可以留空）</label>
-    <input class="field" type="text" inputmode="numeric" maxlength="5" id="dmTime" placeholder="21:30" oninput="fmtHM(this)">
+    <label class="lb">几点做的（可留空；单点填 21:30，时段填 10:30~10:50）</label>
+    <input class="field" type="text" inputmode="numeric" maxlength="11" id="dmTime" placeholder="21:30  或  10:30~10:50" oninput="fmtHM(this)">
     <div class="actions">
       <button class="btn ghost" onclick="closeDay()">取消</button>
       <button class="btn del" id="dmDel" style="display:none" onclick="clearDay()">清除记录</button>
@@ -331,7 +333,7 @@ function renderCal(){
     html+=`<div class="cell ${rec?'done':''} ${isToday?'today':''}" onclick="openDay('${k}')">
       <div class="dnum">${d}</div>
       <div class="tick">✓</div>
-      ${rec&&rec.time?`<div class="tm">${esc(rec.time)}</div>`:(rec?`<div class="tm">✓</div>`:'')}
+      ${rec&&rec.time?`<div class="tm${rec.time.length>5?' long':''}">${esc(rec.time)}</div>`:(rec?`<div class="tm">✓</div>`:'')}
     </div>`;
   }
   const rows=Math.round(cells/7);
@@ -413,10 +415,25 @@ function nowHM(){
   return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 }
 function fmtHM(el){
-  let v=el.value.replace(/[^0-9]/g,'');
-  if(v.length>4)v=v.slice(0,4);
-  if(v.length>=3)v=v.slice(0,2)+':'+v.slice(2);
-  el.value=v;
+  const raw=el.value.replace(/[^0-9~\-]/g,'').replace(/-/g,'~').replace(/~{2,}/g,'~');
+  const segs=raw.split('~');
+  const f=s=>{s=s.slice(0,4);return s.length>=3?s.slice(0,2)+':'+s.slice(2):s;};
+  let out=f(segs[0]||'');
+  if(segs.length>1)out+='~'+f(segs.slice(1).join(''));
+  el.value=out;
+}
+function normTime(v){
+  v=(v||'').trim().replace(/\s+/g,'').replace(/[-－—–]/g,'~');
+  if(!v)return '';
+  const pad=s=>{
+    if(!/^\d{1,2}:\d{2}$/.test(s))return null;
+    const a=s.split(':');
+    return a[0].padStart(2,'0')+':'+a[1];
+  };
+  const parts=v.split('~').filter(Boolean);
+  if(parts.length===1)return pad(parts[0]);
+  if(parts.length===2){const a=pad(parts[0]),b=pad(parts[1]);if(a&&b)return a+'~'+b;}
+  return null;
 }
 function paintMark(){
   const b=$('dmMark');
@@ -434,9 +451,8 @@ function closeDay(){$('dayModal').classList.remove('show')}
 function saveDay(){
   const t=curTheme(); if(!t||!daySheet.key)return;
   if(daySheet.done){
-    let tm=$('dmTime').value.trim();
-    if(tm && !/^\d{1,2}:\d{2}$/.test(tm)){ toast('时间写成 21:30 这样'); return; }
-    if(tm && tm.length===4) tm='0'+tm;
+    const tm=normTime($('dmTime').value);
+    if(tm===null){ toast('时间写成 21:30 或 10:30~10:50'); return; }
     t.days[daySheet.key]={time:tm};
   }else{
     delete t.days[daySheet.key];
