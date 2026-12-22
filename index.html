@@ -277,14 +277,14 @@ function load(){
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 function uid(){return 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
-function toast(t,fn){
+function toast(t,fn,ms){
   const el=$('toast');
   el.textContent=t;
   el.onclick=fn?()=>{fn();el.classList.remove('show');el.onclick=null}:null;
   el.style.cursor=fn?'pointer':'default';
   el.classList.add('show');
   clearTimeout(el._t);
-  el._t=setTimeout(()=>{el.classList.remove('show');el.onclick=null},fn?6000:1800);
+  el._t=setTimeout(()=>{el.classList.remove('show');el.onclick=null},fn?6000:(ms||1800));
 }
 function closeModal(id){$(id).classList.remove('show')}
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
@@ -683,32 +683,32 @@ if(view.y>YMAX){view.y=YMAX;view.m=11}
 goToday();
 initSwipe();
 
-/* ===== 更新 ===== */
 function doUpdate(){
   const btn=$('updBtn'), txt=$('updTxt');
   if(btn){btn.disabled=true;btn.textContent='更新中…';}
   if(txt)txt.textContent='正在更新，马上好…';
   sessionStorage.setItem('zuoleme-updated','1');
-  const go=()=>setTimeout(()=>location.reload(),450);
-  if(!('serviceWorker' in navigator)){go();return;}
+  const reload=(ms)=>setTimeout(()=>location.reload(),ms);
+  if(!('serviceWorker' in navigator)){reload(900);return;}
   navigator.serviceWorker.getRegistration().then(reg=>{
-    if(!reg){go();return;}
-    const p=reg.update?reg.update().catch(()=>{}):Promise.resolve();
-    Promise.race([p,new Promise(r=>setTimeout(r,1500))]).then(go);
-  }).catch(go);
+    try{if(reg&&reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});}catch(e){}
+    try{if(reg&&reg.update)reg.update().catch(()=>{});}catch(e){}
+    reload(1600);
+  }).catch(()=>reload(1600));
 }
 function checkUpdate(){
-  if(!('serviceWorker' in navigator)){toast('这个浏览器不支持自动更新');return;}
-  toast('正在检查…');
+  if(!navigator.onLine){toast('现在没有网络，连上再试',null,2600);return;}
+  if(!('serviceWorker' in navigator)){toast('已经是最新版本',null,2400);return;}
+  toast('正在检查…',null,4000);
+  const finish=reg=>{
+    if(reg&&(reg.waiting||reg.installing)){$('updateBar').classList.add('show');toast('发现新版本，点下面「更新」',null,3500);}
+    else toast('已经是最新版本',null,2600);
+  };
   navigator.serviceWorker.getRegistration().then(reg=>{
-    if(!reg){toast('直接刷新一下就行');return;}
-    (reg.update?reg.update():Promise.resolve()).then(()=>{
-      setTimeout(()=>{
-        if(reg.waiting||reg.installing){$('updateBar').classList.add('show');toast('发现新版本，点下面「更新」');}
-        else toast('已经是最新版本');
-      },1500);
-    }).catch(()=>toast('检查失败，稍后再试'));
-  }).catch(()=>toast('检查失败，稍后再试'));
+    if(!reg){finish(null);return;}
+    try{if(reg.update)reg.update().catch(()=>{});}catch(e){}
+    setTimeout(()=>finish(reg),2200);
+  }).catch(()=>toast('检查失败，稍后再试',null,2600));
 }
 if(sessionStorage.getItem('zuoleme-updated')){
   sessionStorage.removeItem('zuoleme-updated');
