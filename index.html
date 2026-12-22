@@ -236,7 +236,7 @@ input{outline:none}
         <button class="btn primary" onclick="exportBackup()">导出</button></div>
       <div class="set-row"><div class="k"><b>导入备份</b><span>选一个之前导出的 .json 恢复回来</span></div>
         <button class="btn ghost" onclick="pickImport()">导入</button></div>
-      <div class="set-row"><div class="k"><b>关于</b><span>做了没 v1.0 · 本地打卡日历<br>2026 – 2036 年</span></div></div>
+      <div class="set-row"><div class="k"><b>关于</b><span>做了没 v1.0 · 本地打卡日历<br>2026 – 2046 年</span></div></div>
     </div>
     <div class="actions"><button class="btn ghost" onclick="closeModal('setModal')">关闭</button></div>
   </div>
@@ -247,7 +247,7 @@ input{outline:none}
 
 <script>
 const KEY='zuoleme-v1';
-const YMIN=2026, YMAX=2036;
+const YMIN=2026, YMAX=2046;
 const WD=['一','二','三','四','五','六','日'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
