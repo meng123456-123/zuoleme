@@ -172,7 +172,8 @@ input{outline:none}
   body.mobcal .pane-side{display:none}
   body.mobcal .pane-main{display:flex;flex:1}
   body.mobcal .topbar .btn.ghost,body.mobcal .topbar .btn.primary{display:none}
-  .backbtn{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--bg2);font-size:19px;font-weight:800;color:var(--text);flex:none;line-height:1}
+  .backbtn{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--bg2);flex:none;padding:0}
+.backbtn .chev{width:9px;height:9px;border-left:2.4px solid var(--text);border-bottom:2.4px solid var(--text);transform:rotate(45deg);border-radius:1.5px;position:relative;left:2px;top:0}
   .calwrap{min-height:0}
   .cal{gap:5px}
   .cell{border-radius:10px;padding:4px 5px}
@@ -515,7 +516,7 @@ function renderCal(){
 
   el.innerHTML=`
   <div class="mhead">
-    <button class="backbtn" onclick="backToList()" aria-label="返回">‹</button>
+    <button class="backbtn" onclick="backToList()" aria-label="返回"><span class="chev"></span></button>
     <h1>${esc(t.name)}</h1>
     <button class="more" onclick="editTheme()" title="改名/删除">⋯</button>
     <div class="mnav">
