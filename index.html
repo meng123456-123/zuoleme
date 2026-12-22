@@ -65,6 +65,10 @@ input{outline:none}
 .thm .tx b{display:block;font-size:14.5px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thm .tx span{font-size:11.5px;color:var(--sub)}
 .thm .pill{font-size:11px;font-weight:800;color:var(--grn);background:var(--soft);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.thmwrap{position:relative;margin:0 8px 6px;border-radius:15px;overflow:hidden;touch-action:pan-y}
+.thmwrap .thm{margin:0;position:relative;z-index:1;background:var(--bg);will-change:transform;transition:transform .2s cubic-bezier(.22,.8,.3,1)}
+.thmwrap .thm.on{background:var(--card)}
+.thmact{position:absolute;top:0;right:0;bottom:0;width:78px;display:grid;place-items:center;background:#e34a4a;color:#fff;font-size:13.5px;font-weight:800;letter-spacing:1px;z-index:0;border-radius:0 15px 15px 0;user-select:none}
 
 /* 主区头部 */
 .mhead{display:flex;align-items:center;gap:10px;flex:none;margin-bottom:12px}
@@ -268,7 +272,15 @@ function load(){
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 function uid(){return 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
-function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1800)}
+function toast(t,fn){
+  const el=$('toast');
+  el.textContent=t;
+  el.onclick=fn?()=>{fn();el.classList.remove('show');el.onclick=null}:null;
+  el.style.cursor=fn?'pointer':'default';
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>{el.classList.remove('show');el.onclick=null},fn?6000:1800);
+}
 function closeModal(id){$(id).classList.remove('show')}
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
 
@@ -308,14 +320,85 @@ function renderThemes(){
   }
   el.innerHTML=db.themes.map(t=>{
     const st=streak(t);
-    return `<div class="thm ${t.id===db.cur?'on':''}" onclick="pickTheme('${t.id}')">
-      <div class="av">${esc(t.icon||t.name.slice(0,1))}</div>
-      <div class="tx"><b>${esc(t.name)}</b><span>累计 ${total(t)} 天</span></div>
-      ${st?`<div class="pill">${st} 天</div>`:''}
+    return `<div class="thmwrap">
+      <div class="thmact" onclick="event.stopPropagation();delTheme('${t.id}')">删除</div>
+      <div class="thm ${t.id===db.cur?'on':''}" onclick="pickTheme('${t.id}')">
+        <div class="av">${esc(t.icon||t.name.slice(0,1))}</div>
+        <div class="tx"><b>${esc(t.name)}</b><span>累计 ${total(t)} 天</span></div>
+        ${st?`<div class="pill">${st} 天</div>`:''}
+      </div>
     </div>`;
   }).join('');
 }
-function pickTheme(id){db.cur=id;save();renderAll();}
+function pickTheme(id){
+  const op=document.querySelector('.thm[data-open="1"]');
+  if(op){op.style.transform='';op.dataset.open='';return;}
+  db.cur=id;save();renderAll();
+}
+
+/* ===== 左滑删除 ===== */
+const SW_OPEN=-78;
+let swp={el:null,startX:0,startY:0,dx:0,axis:null,base:0};
+let swpBlock=0;
+let lastDel=null;
+function initSwipe(){
+  const list=$('themeList');
+  list.addEventListener('pointerdown',e=>{
+    if(e.target.closest('.thmact'))return;
+    const thm=e.target.closest('.thm'); if(!thm)return;
+    swp.el=thm;swp.startX=e.clientX;swp.startY=e.clientY;swp.dx=0;swp.axis=null;
+    swp.base=thm.dataset.open==='1'?SW_OPEN:0;
+    thm.style.transition='none';
+    try{thm.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  list.addEventListener('pointermove',e=>{
+    if(!swp.el)return;
+    const dx=e.clientX-swp.startX, dy=e.clientY-swp.startY;
+    if(!swp.axis){
+      if(Math.abs(dx)<7&&Math.abs(dy)<7)return;
+      swp.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
+      if(swp.axis==='y'){swp.el.style.transition='';swp.el=null;return;}
+    }
+    let v=Math.min(0,Math.max(SW_OPEN,swp.base+dx));
+    swp.dx=v;swp.el.style.transform='translateX('+v+'px)';
+  });
+  const end=()=>{
+    if(!swp.el)return;
+    const thm=swp.el;swp.el=null;
+    thm.style.transition='';
+    if(Math.abs(swp.dx)>7)swpBlock=Date.now();
+    const open=swp.dx<SW_OPEN/2;
+    thm.style.transform=open?'translateX('+SW_OPEN+'px)':'';
+    thm.dataset.open=open?'1':'';
+    if(open){
+      list.querySelectorAll('.thm[data-open="1"]').forEach(x=>{
+        if(x!==thm){x.style.transform='';x.dataset.open='';}
+      });
+    }
+  };
+  list.addEventListener('pointerup',end);
+  list.addEventListener('pointercancel',end);
+  list.addEventListener('click',e=>{
+    if(Date.now()-swpBlock<350&&e.target.closest('.thm')){
+      e.stopPropagation();e.preventDefault();
+    }
+  },true);
+}
+function delTheme(id){
+  const i=db.themes.findIndex(t=>t.id===id); if(i<0)return;
+  const prevCur=db.cur;
+  lastDel={theme:db.themes[i],idx:i,prevCur};
+  db.themes.splice(i,1);
+  if(db.cur===id)db.cur=db.themes[0]?db.themes[0].id:null;
+  save();renderAll();
+  toast('已删除「'+lastDel.theme.name+'」· 点这里撤销',undoDel);
+}
+function undoDel(){
+  if(!lastDel)return;
+  db.themes.splice(Math.min(lastDel.idx,db.themes.length),0,lastDel.theme);
+  if(lastDel.prevCur)db.cur=lastDel.prevCur;
+  lastDel=null;save();renderAll();toast('已恢复');
+}
 
 /* ===== 渲染日历 ===== */
 function renderCal(){
@@ -594,6 +677,7 @@ view.m=typeof db._m==='number'?db._m:new Date().getMonth();
 if(view.y<YMIN){view.y=YMIN;view.m=0}
 if(view.y>YMAX){view.y=YMAX;view.m=11}
 goToday();
+initSwipe();
 
 /* Service Worker */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
