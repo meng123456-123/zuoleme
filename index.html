@@ -242,11 +242,27 @@ input{outline:none}
         <button class="btn primary" onclick="exportBackup()">导出</button></div>
       <div class="set-row"><div class="k"><b>导入备份</b><span>选一个之前导出的 .json 恢复回来</span></div>
         <button class="btn ghost" onclick="pickImport()">导入</button></div>
+      <div class="set-row"><div class="k"><b>回收站</b><span id="trashInfo">空着</span></div>
+        <button class="btn ghost" onclick="openTrash()">打开</button></div>
+
       <div class="set-row"><div class="k"><b>检查更新</b><span>看看有没有新版；有的话会提示</span></div>
         <button class="btn ghost" onclick="checkUpdate()">检查</button></div>
-      <div class="set-row"><div class="k"><b>关于</b><span>做了没 v1.2 · 本地打卡日历<br>2026 – 2046 年</span></div></div>
+      <div class="set-row"><div class="k"><b>关于</b><span>做了没 v1.3 · 本地打卡日历<br>2026 – 2046 年</span></div></div>
     </div>
     <div class="actions"><button class="btn ghost" onclick="closeModal('setModal')">关闭</button></div>
+  </div>
+</div>
+
+<!-- 回收站 -->
+<div class="modal" id="trashModal">
+  <div class="sheet" style="max-width:500px">
+    <h2>回收站</h2>
+    <p class="sub2">删掉的主题先放这儿，<b>30 天</b>后自动清掉；想留着就点恢复。</p>
+    <div id="trashList" style="max-height:46vh;overflow-y:auto"></div>
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal('trashModal')">关闭</button>
+      <button class="btn del" id="trashEmpty" onclick="emptyTrash()">清空回收站</button>
+    </div>
   </div>
 </div>
 
@@ -344,7 +360,6 @@ function pickTheme(id){
 /* ===== 左滑删除 ===== */
 let swp={el:null,startX:0,startY:0,dx:0,axis:null,base:0};
 let swpBlock=0;
-let lastDel=null;
 const SW_TH=-30;
 function rowWrap(el){return el&&el.parentElement&&el.parentElement.classList.contains('thmwrap')?el.parentElement:null}
 function initSwipe(){
@@ -388,20 +403,63 @@ function initSwipe(){
     if(Date.now()-swpBlock<350){e.stopPropagation();e.preventDefault();}
   },true);
 }
+const TRASH_DAYS=30;
+function purgeTrash(){
+  if(!Array.isArray(db.trash))db.trash=[];
+  const cut=Date.now()-TRASH_DAYS*86400000;
+  db.trash=db.trash.filter(x=>x&&x.deletedAt>cut&&x.theme);
+}
+function renderTrashInfo(){
+  const el=$('trashInfo'); if(!el)return;
+  const n=(db.trash||[]).length;
+  el.textContent=n?n+' 个主题，30 天后自动清空':'空着';
+}
 function delTheme(id){
   const i=db.themes.findIndex(t=>t.id===id); if(i<0)return;
-  const prevCur=db.cur;
-  lastDel={theme:db.themes[i],idx:i,prevCur};
+  const t=db.themes[i];
   db.themes.splice(i,1);
   if(db.cur===id)db.cur=db.themes[0]?db.themes[0].id:null;
-  save();renderAll();
-  toast('已删除「'+lastDel.theme.name+'」· 点这里撤销',undoDel);
+  if(!Array.isArray(db.trash))db.trash=[];
+  db.trash.unshift({theme:t,deletedAt:Date.now()});
+  purgeTrash();save();renderAll();renderTrashInfo();
 }
-function undoDel(){
-  if(!lastDel)return;
-  db.themes.splice(Math.min(lastDel.idx,db.themes.length),0,lastDel.theme);
-  if(lastDel.prevCur)db.cur=lastDel.prevCur;
-  lastDel=null;save();renderAll();toast('已恢复');
+function openTrash(){
+  closeModal('setModal');
+  purgeTrash();save();
+  const arr=db.trash||[], box=$('trashList');
+  if(!arr.length){
+    box.innerHTML='<div style="padding:26px 10px;text-align:center;color:var(--sub);font-size:13px;line-height:1.9">回收站是空的<br>删掉的主题会先放在这里</div>';
+  }else{
+    box.innerHTML=arr.map(x=>{
+      const t=x.theme, d=new Date(x.deletedAt);
+      const left=Math.max(0,TRASH_DAYS-Math.floor((Date.now()-x.deletedAt)/86400000));
+      const cnt=Object.keys(t.days||{}).length;
+      return `<div class="set-row">
+        <div class="k"><b>${esc(t.icon||t.name.slice(0,1))} ${esc(t.name)}</b><span>${d.getMonth()+1} 月 ${d.getDate()} 日删除 · 还剩 ${left} 天 · ${cnt} 条记录</span></div>
+        <button class="btn ghost" onclick="restoreTheme('${t.id}')">恢复</button>
+        <button class="btn del" onclick="purgeOne('${t.id}')">彻底删</button>
+      </div>`;
+    }).join('');
+  }
+  $('trashEmpty').style.display=arr.length?'':'none';
+  $('trashModal').classList.add('show');
+}
+function restoreTheme(id){
+  purgeTrash();
+  const i=(db.trash||[]).findIndex(x=>x.theme&&x.theme.id===id);
+  if(i<0){openTrash();return;}
+  const t=db.trash[i].theme;
+  db.trash.splice(i,1);
+  db.themes.push(t);
+  if(!db.cur)db.cur=t.id;
+  save();renderAll();renderTrashInfo();openTrash();
+}
+function purgeOne(id){
+  db.trash=(db.trash||[]).filter(x=>!(x.theme&&x.theme.id===id));
+  save();renderTrashInfo();openTrash();
+}
+function emptyTrash(){
+  db.trash=[];save();renderTrashInfo();openTrash();
 }
 
 /* ===== 渲染日历 ===== */
@@ -606,15 +664,13 @@ function saveTheme(){
 }
 function deleteTheme(){
   const t=curTheme(); if(!t)return;
-  if(!confirm(`删除「${t.name}」和它的所有记录？\n删了就找不回来了。`))return;
-  db.themes=db.themes.filter(x=>x.id!==t.id);
-  db.cur=db.themes[0]?db.themes[0].id:null;
-  save();closeModal('themeModal');renderAll();toast('已删除');
+  closeModal('themeModal');
+  delTheme(t.id);
 }
 
 /* ===== 备份 ===== */
 function exportBackup(){
-  const data={app:'zuoleme',version:1,exportedAt:new Date().toISOString(),themes:db.themes};
+  const data={app:'zuoleme',version:2,exportedAt:new Date().toISOString(),themes:db.themes,trash:db.trash||[]};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');
   const d=new Date();
@@ -676,6 +732,7 @@ function seed(){
   save();
 }
 seed();
+purgeTrash();save();renderTrashInfo();
 view.y=db._y&&db._y>=YMIN&&db._y<=YMAX?db._y:new Date().getFullYear();
 view.m=typeof db._m==='number'?db._m:new Date().getMonth();
 if(view.y<YMIN){view.y=YMIN;view.m=0}
