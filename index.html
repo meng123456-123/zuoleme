@@ -68,8 +68,8 @@ input{outline:none}
 .thmwrap{position:relative;margin:0 8px 6px;border-radius:15px;overflow:hidden;touch-action:pan-y}
 .thmwrap .thm{margin:0;position:relative;z-index:2;border-radius:15px;background:var(--bg)}
 .thmwrap .thm.on{background:var(--card)}
-.thmact{position:absolute;top:7px;bottom:7px;right:7px;width:74px;display:grid;place-items:center;background:#e34a4a;color:#fff;font-size:13.5px;font-weight:800;letter-spacing:1px;z-index:3;border-radius:13px;user-select:none;opacity:0;transform:translateX(14px) scale(.92);transition:opacity .18s,transform .22s cubic-bezier(.22,.8,.3,1);}
-.thmwrap.open .thmact{opacity:1;transform:none}
+.thmact{position:absolute;top:7px;bottom:7px;right:7px;width:74px;display:grid;place-items:center;background:#e34a4a;color:#fff;font-size:13.5px;font-weight:800;letter-spacing:1px;z-index:3;border-radius:13px;user-select:none;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(14px) scale(.92);transition:opacity .18s,transform .22s cubic-bezier(.22,.8,.3,1);}
+.thmwrap.open .thmact{opacity:1;visibility:visible;pointer-events:auto;transform:none}
 
 /* 主区头部 */
 .mhead{display:flex;align-items:center;gap:10px;flex:none;margin-bottom:12px}
@@ -244,7 +244,7 @@ input{outline:none}
         <button class="btn ghost" onclick="pickImport()">导入</button></div>
       <div class="set-row"><div class="k"><b>检查更新</b><span>看看有没有新版；有的话会提示</span></div>
         <button class="btn ghost" onclick="checkUpdate()">检查</button></div>
-      <div class="set-row"><div class="k"><b>关于</b><span>做了没 v1.1 · 本地打卡日历<br>2026 – 2046 年</span></div></div>
+      <div class="set-row"><div class="k"><b>关于</b><span>做了没 v1.2 · 本地打卡日历<br>2026 – 2046 年</span></div></div>
     </div>
     <div class="actions"><button class="btn ghost" onclick="closeModal('setModal')">关闭</button></div>
   </div>
@@ -255,6 +255,7 @@ input{outline:none}
 
 <script>
 const KEY='zuoleme-v1';
+const APP_VER='1.2';
 const YMIN=2026, YMAX=2046;
 const WD=['一','二','三','四','五','六','日'];
 const $=id=>document.getElementById(id);
@@ -718,6 +719,10 @@ if(sessionStorage.getItem('zuoleme-updated')){
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').then(reg=>{
+      if(reg.waiting)$('updateBar').classList.add('show');
+      const kick=()=>reg.update&&reg.update().catch(()=>{});
+      setTimeout(kick,1500);
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
       reg.addEventListener('updatefound',()=>{
         const w=reg.installing;if(!w)return;
         w.addEventListener('statechange',()=>{
