@@ -80,7 +80,10 @@ input{outline:none}
 .navbtn{width:34px;height:34px;border-radius:11px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:15px;color:var(--text)}
 .navbtn:active{transform:scale(.95)}
 .ym{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:6px 10px;font-weight:800;font-size:14.5px}
-.ym select{border:0;background:none;font-weight:800;font-size:14.5px;appearance:none;-webkit-appearance:none;padding-right:2px}
+.ym select{border:0;background:none;font-weight:800;font-size:14.5px;appearance:none;-webkit-appearance:none;padding-right:2px;outline:none;box-shadow:none;-webkit-tap-highlight-color:transparent}
+.ym select:focus,.ym select:focus-visible,.ym select:active{outline:none;box-shadow:none;border-color:transparent}
+.ym:focus-within{outline:none;box-shadow:none}
+select:focus,select:focus-visible{outline:none}
 
 /* 日历 */
 .calwrap{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px 14px;box-shadow:var(--shadow)}
