@@ -1,4 +1,4 @@
-const CACHE = 'zuoleme-v10';
+const CACHE = 'zuoleme-v11';
 const CORE = [
   './', './manifest.webmanifest',
   './apple-touch-icon.png', './assets/icon-512.png'

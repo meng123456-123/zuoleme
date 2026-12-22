@@ -168,7 +168,7 @@ input{outline:none}
   .app{flex-direction:column}
   .pane-side{width:auto;border-right:0;flex:1;min-height:0;overflow:hidden}
   .pane-side .listwrap{overflow-y:auto;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(to bottom,#000 86%,rgba(0,0,0,.05))}
-  .pane-main{display:none;overflow:hidden;padding:12px 12px 12px}
+  .pane-main{display:none;overflow-y:auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
   body.mobcal .pane-side{display:none}
   body.mobcal .pane-main{display:flex;flex:1}
   body.mobcal .topbar .btn.ghost{display:none}
@@ -184,8 +184,10 @@ input{outline:none}
   .st{min-width:calc(33.33% - 5px);padding:8px 10px;gap:5px}
   .st b{font-size:17px}
   .st span{font-size:10.5px;line-height:1.3}
-  .calwrap{flex:1}
-  .cal{gap:4px}
+  .calwrap{flex:none}
+  .cal{gap:4px;grid-template-rows:none !important;grid-auto-rows:72px}
+  .stats{margin-top:auto}
+  @media (max-height:700px){ .cal{grid-auto-rows:54px} }
 }
 </style>
 </head>
