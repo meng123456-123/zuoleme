@@ -43,6 +43,15 @@ input{outline:none}
   display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:1px solid var(--line);flex:none;position:relative;z-index:5}
 @media (display-mode: standalone){ .topbar{padding-top:max(env(safe-area-inset-top),28px)} }
 .brand{display:flex;align-items:center;gap:9px;font-weight:850;font-size:17px;letter-spacing:.5px}
+.ic{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+.brand .logo .ic{width:15px;height:15px;stroke-width:2.6}
+.thm .av .ic{width:20px;height:20px}
+.thm .tx b .ic{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-right:2px}
+.empty .big .ic{width:42px;height:42px;margin:0 auto 10px;stroke-width:1.4;color:#a9cbb6}
+.icopick{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.icopick button{width:36px;height:36px;border-radius:11px;background:var(--bg2);color:var(--sub);display:grid;place-items:center}
+.icopick button .ic{width:19px;height:19px}
+.icopick button.on{background:#e3f4ea;box-shadow:inset 0 0 0 2px var(--grn);color:var(--grn)}
 .brand .logo{width:25px;height:25px;border-radius:8px;background:linear-gradient(140deg,var(--grn),var(--grn2));display:grid;place-items:center;color:#fff;font-size:14px;font-weight:900}
 .spacer{flex:1}
 .btn{border-radius:12px;padding:8px 13px;font-weight:700;font-size:13.5px;background:var(--bg2);border:1px solid var(--line);white-space:nowrap}
@@ -199,7 +208,7 @@ select:focus,select:focus-visible{outline:none}
 <body>
 
 <div class="topbar">
-  <div class="brand"><span class="logo">✓</span><span>做了没</span></div>
+  <div class="brand"><span class="logo"><svg class="ic" viewBox="0 0 24 24"><path d="M4.5 12.4 9.6 17.5 19.5 7.2"/></svg></span><span>做了没</span></div>
   <div class="spacer"></div>
   <button class="btn ghost" onclick="$('setModal').classList.add('show')">设置</button>
   <button class="btn primary" onclick="newTheme()">＋ 主题</button>
@@ -241,8 +250,9 @@ select:focus,select:focus-visible{outline:none}
     <p class="sub2">一个主题一件事，比如「看书」「运动」「背单词」。每个主题有自己的日历。</p>
     <label class="lb">名字</label>
     <input class="field" id="tmName" placeholder="看书" maxlength="20">
-    <label class="lb">换个图标（可选，随便打一个字或表情）</label>
-    <input class="field" id="tmIcon" placeholder="📖" maxlength="2">
+    <label class="lb">图标（可选，选一个，或者自己打一个字）</label>
+    <div class="icopick" id="icoPick"></div>
+    <input class="field" id="tmIcon" placeholder="不填就用名字的第一个字" maxlength="2" style="margin-top:8px">
     <div class="actions">
       <button class="btn ghost" onclick="closeModal('themeModal')">取消</button>
       <button class="btn del" id="tmDel" style="display:none" onclick="deleteTheme()">删除主题</button>
@@ -290,6 +300,32 @@ select:focus,select:focus-visible{outline:none}
 <div class="toast" id="toast"></div>
 
 <script>
+/* ================= 线性图标（扁平化） ================= */
+const IC={
+ check:'<path d="M4.5 12.4 9.6 17.5 19.5 7.2"/>',
+ calendar:'<rect x="3.4" y="5.2" width="17.2" height="15.4" rx="2.4"/><path d="M3.4 9.8h17.2"/><path d="M8 3.4v3.2M16 3.4v3.2"/>',
+ book:'<path d="M4 5.6A2.1 2.1 0 0 1 6.1 3.5H11v17H6.1A2.1 2.1 0 0 0 4 22.5z"/><path d="M20 5.6a2.1 2.1 0 0 0-2.1-2.1H13v17h4.9a2.1 2.1 0 0 1 2.1 2.1z"/>',
+ run:'<circle cx="14.6" cy="5.4" r="2"/><path d="M9.4 20.4l2.4-4.6-2.6-2.6.9-4.2 3.3 2 2.6.6"/><path d="M6.6 11.2 9 9.6M14.2 14.6l3.4 1.4 2 4.4"/>',
+ star:'<path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>',
+ pen:'<path d="M4.5 19.5l.8-3.8L16.4 4.6a2 2 0 0 1 2.8 2.8L8.3 18.7z"/><path d="M14.6 6.4l3 3"/>',
+ music:'<circle cx="7" cy="17.6" r="2.6"/><circle cx="18" cy="15.6" r="2.6"/><path d="M9.6 17.6V7.2l11-2v10.4"/>',
+ word:'<path d="M4.4 5.6h15.2v12.8H4.4z"/><path d="M7.6 9v6M10.6 9v6M13.6 9v6M16.6 9v6"/>',
+ sport:'<circle cx="12" cy="12" r="8.4"/><path d="M4.2 10.4c4 .6 6.4 2.6 7.4 6.4M19.8 10.4c-4 .6-6.4 2.6-7.4 6.4"/>',
+ tidy:'<path d="M4 9.6h16"/><path d="M6.4 9.6 5 20h14l-1.4-10.4"/><path d="M9 9.6V5.4h6v4.2"/>'
+};
+const OLD_EMOJI={'✓':'check','📖':'book','📅':'calendar','🏃':'run','⭐':'star','🌟':'star','✏️':'pen','✏':'pen','🎧':'music','🔤':'word','🏅':'star'};
+function icKey(v){
+  const t=String(v==null?'':v).trim();
+  if(IC[t])return t;
+  if(OLD_EMOJI[t])return OLD_EMOJI[t];
+  return null;
+}
+function svgOf(k){ return '<svg class="ic" viewBox="0 0 24 24">'+(IC[k]||IC.check)+'</svg>'; }
+function icVal(v){
+  const k=icKey(v);
+  return k?svgOf(k):esc(v);
+}
+
 const KEY='zuoleme-v1';
 const APP_VER='1.2';
 const YMIN=2026, YMAX=2046;
@@ -363,7 +399,7 @@ function renderThemes(){
     return `<div class="thmwrap">
       <div class="thmact" onclick="event.stopPropagation();delTheme('${t.id}')">删除</div>
       <div class="thm ${t.id===db.cur?'on':''}" onclick="pickTheme('${t.id}')">
-        <div class="av">${esc(t.icon||t.name.slice(0,1))}</div>
+        <div class="av">${icVal(t.icon||t.name.slice(0,1))}</div>
         <div class="tx"><b>${esc(t.name)}</b></div>
       </div>
     </div>`;
@@ -458,7 +494,7 @@ function openTrash(){
       const left=Math.max(0,TRASH_DAYS-Math.floor((Date.now()-x.deletedAt)/86400000));
       const cnt=Object.keys(t.days||{}).length;
       return `<div class="set-row">
-        <div class="k"><b>${esc(t.icon||t.name.slice(0,1))} ${esc(t.name)}</b><span>${d.getMonth()+1} 月 ${d.getDate()} 日删除 · 还剩 ${left} 天 · ${cnt} 条记录</span></div>
+        <div class="k"><b>${icVal(t.icon||t.name.slice(0,1))} ${esc(t.name)}</b><span>${d.getMonth()+1} 月 ${d.getDate()} 日删除 · 还剩 ${left} 天 · ${cnt} 条记录</span></div>
         <button class="btn ghost" onclick="restoreTheme('${t.id}')">恢复</button>
         <button class="btn del" onclick="purgeOne('${t.id}')">彻底删</button>
       </div>`;
@@ -490,7 +526,7 @@ function renderCal(){
   const t=curTheme();
   const el=$('paneMain');
   if(!t){
-    el.innerHTML=`<div class="empty"><div><span class="big">📅</span>先建一个主题<br><span style="font-size:12.5px">比如「看书」「运动」</span></div></div>`;
+    el.innerHTML=`<div class="empty"><div><span class="big">${svgOf('calendar')}</span>先建一个主题<br><span style="font-size:12.5px">比如「看书」「运动」</span></div></div>`;
     return;
   }
   const y=view.y, m=view.m;
@@ -655,11 +691,21 @@ function clearDay(){
 }
 
 /* ===== 主题增改删 ===== */
-let editingTheme=null;
+let editingTheme=null, pickedIco='';
+const ICO_LIST=['book','pen','star','run','music','word','sport','tidy','calendar','check'];
+function renderIcoPick(){
+  const known=icKey($('tmIcon').value)||'';
+  $('icoPick').innerHTML=ICO_LIST.map(k=>`<button class="${known===k?'on':''}" data-ic="${k}" onclick="pickIco('${k}')">${svgOf(k)}</button>`).join('');
+}
+function pickIco(k){
+  $('tmIcon').value=k;
+  document.querySelectorAll('#icoPick button').forEach(b=>b.classList.toggle('on',b.dataset.ic===k));
+}
 function newTheme(){
   editingTheme=null;
   $('tmTitle').textContent='新建主题';
   $('tmName').value='';$('tmIcon').value='';
+  renderIcoPick();
   $('tmDel').style.display='none';
   $('themeModal').classList.add('show');
   setTimeout(()=>$('tmName').focus(),200);
@@ -668,14 +714,18 @@ function editTheme(){
   const t=curTheme(); if(!t)return;
   editingTheme=t.id;
   $('tmTitle').textContent='编辑主题';
-  $('tmName').value=t.name;$('tmIcon').value=t.icon||'';
+  const k=icKey(t.icon);
+  $('tmName').value=t.name;
+  $('tmIcon').value=k?'':(t.icon||'');   /* 选的是系统图标就不显示键名 */
+  pickedIco=k||'';
+  renderIcoPick();
   $('tmDel').style.display='';
   $('themeModal').classList.add('show');
 }
 function saveTheme(){
   const name=$('tmName').value.trim();
   if(!name)return toast('给它起个名字吧');
-  const icon=$('tmIcon').value.trim();
+  const icon=$('tmIcon').value.trim()||icKey(pickedIco)||'';
   if(editingTheme){
     const t=db.themes.find(x=>x.id===editingTheme);
     if(t){t.name=name;t.icon=icon;}
@@ -743,7 +793,7 @@ function renderAll(){
 function seed(){
   if(db.themes.length)return;
   const d=new Date();
-  const t={id:uid(),name:'看书',icon:'📖',days:{},createdAt:Date.now()};
+  const t={id:uid(),name:'看书',icon:'book',days:{},createdAt:Date.now()};
   // 铺一点点示例：近几天
   for(let i=1;i<=4;i++){
     const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-i*2);
