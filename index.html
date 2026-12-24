@@ -357,6 +357,7 @@ function snapAll(){
   catch(e){ return []; }
 }
 function snapAuto(s){
+  if(!window.__snapReady) return;                          // 刚打开时的初始化保存不算改动
   try{
     s = s || JSON.stringify(db);
     var a = snapAll();
@@ -366,6 +367,7 @@ function snapAuto(s){
     localStorage.setItem(SNAP_KEY, JSON.stringify(a));
   }catch(e){}                                              // 存满了也不影响记录
 }
+setTimeout(function(){ window.__snapReady = true; }, 1200);
 function snapSummary(s){
   try{
     var o = JSON.parse(s);
